@@ -17,6 +17,7 @@ if (!DATA) { console.error('Falta data/estaciones.json: ejecuta node scripts/des
 const HIST = readJson('data/historico.json', []);
 const TERR = readJson('data/territorio.json', { provincias: [], ccaa: {} });
 const PROV_TXT = readJson('data/provincias-texto.json', {});
+const MUN_TXT = readJson('data/municipios-texto.json', {});
 const editorial = readJson('data/editorial.json', {});
 const BASE = cfg.domain.replace(/\/$/, '');
 const HOST = BASE.replace(/^https?:\/\//, '');
@@ -447,6 +448,23 @@ ${muns.map(m => `<tr><td><a href="/gasolineras/${m.slug}/">${esc(m.name)}</a></t
     addUrl(`/provincia/${p.slug}/`, '0.9');
   }
 
+  function munText(m, p) {
+    const txt = MUN_TXT[m.slug];
+    if (!txt) return '';
+    const datos = [];
+    const k = m.st.ga && m.st.ga.n >= 2 ? 'ga' : 'g95';
+    const st = m.st[k], pst = p.st[k];
+    if (st && st.n >= 2) {
+      const spread = st.max - st.min;
+      if (spread > 0.02) datos.push(`Hoy hay ${Math.round(spread * 100)} céntimos por litro de ${low(k)} entre la gasolinera más barata y la más cara de ${m.name}: unos ${Math.round(spread * 50)} euros en un depósito de 50 litros.`);
+      if (pst) { const d = st.avg - pst.avg; datos.push(Math.abs(d) < 0.005 ? `El precio medio está en la media de la provincia de ${p.name}.` : `El precio medio está ${Math.abs(d * 100).toFixed(1).replace('.', ',')} céntimos por litro ${d < 0 ? 'por debajo' : 'por encima'} de la media de la provincia de ${p.name}.`); }
+    }
+    const lowCost = m.list.filter(e => e.brand && LOWCOST.has(e.brand.slug)).length;
+    const h24 = m.list.filter(e => e.h24).length;
+    datos.push(`${lowCost ? `${lowCost} de sus ${m.list.length} gasolineras son de marcas de bajo coste` : 'Ninguna de sus gasolineras es de las grandes marcas de bajo coste'} y ${h24 ? `${h24} abren las 24 horas` : 'ninguna declara horario de 24 horas'}.`);
+    return `<section class="prose"><h2>Repostar en ${esc(m.name)}</h2>${txt.map(t => `<p>${esc(t)}</p>`).join('')}<p>${esc(datos.join(' '))}</p></section>`;
+  }
+
   function provText(p) {
     const txt = PROV_TXT[p.slug] || [];
     const big = p.muns.filter(m => m.list.length >= 3 && m.st.ga);
@@ -490,6 +508,7 @@ ${n >= 10 && n <= 150 ? `<h2>Mapa de gasolineras de ${esc(m.name)}</h2>${areaMap
 <p class="muted">Pulsa en la cabecera de un combustible para ordenar por precio.</p>
 ${stationTable(list, m.st)}
 ${ad('inContent')}
+${munText(m, p)}
 <section class="prose"><h2>Preguntas frecuentes</h2>${faqHtml(faq)}</section>
 ${others.length ? `<h2>Otros municipios de ${p.name}</h2><ul class="chips">${others.map(x => `<li><a href="/gasolineras/${x.slug}/">${esc(x.name)}</a></li>`).join('')}<li><a href="/provincia/${p.slug}/"><strong>Toda la provincia →</strong></a></li></ul>` : ''}
 ${ad('bottom')}`;
