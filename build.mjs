@@ -16,6 +16,7 @@ const DATA = readJson('data/estaciones.json', null);
 if (!DATA) { console.error('Falta data/estaciones.json: ejecuta node scripts/descargar-precios.mjs'); process.exit(1); }
 const HIST = readJson('data/historico.json', []);
 const TERR = readJson('data/territorio.json', { provincias: [], ccaa: {} });
+const PROV_TXT = readJson('data/provincias-texto.json', {});
 const editorial = readJson('data/editorial.json', {});
 const BASE = cfg.domain.replace(/\/$/, '');
 const HOST = BASE.replace(/^https?:\/\//, '');
@@ -61,6 +62,7 @@ const FUEL = {
   h2: { name: 'Hidrógeno', short: 'H2' }, adblue: { name: 'AdBlue', short: 'AdBlue' }, dr: { name: 'Diésel renovable (HVO)', short: 'HVO' }, gr: { name: 'Gasolina renovable', short: 'G. renov.' }
 };
 const MAIN = ['g95', 'ga', 'g98', 'glp'];
+const LOWCOST = new Set(['plenoil', 'ballenoil', 'petroprix', 'plenergy', 'gasexpress']);
 const low = k => FUEL[k].name.replace(/^.(?=[a-záéíóúñ])/, c => c.toLowerCase());
 const BRANDS = [
   ['repsol', 'Repsol', /\bREPSOL\b/i], ['moeve', 'Moeve (Cepsa)', /\b(CEPSA|MOEVE)\b/i], ['bp', 'BP', /^\s*BP\b/i], ['galp', 'Galp', /\bGALP\b/i], ['shell', 'Shell', /\bSHELL\b/i],
@@ -211,20 +213,29 @@ ${cfg.analytics?.gaId ? `<script>window.GA_ID=${JSON.stringify(cfg.analytics.gaI
 function mdInline(t) {
   return t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => `<a href="${url}"${/^https?:/.test(url) ? ' rel="nofollow noopener" target="_blank"' : ''}>${txt}</a>`);
 }
 function md(src) {
-  const out = []; let list = null, para = [];
-  const flush = () => { if (para.length) { out.push(`<p>${mdInline(para.join(' '))}</p>`); para = []; } if (list) { out.push(`<ul>${list.map(i => `<li>${mdInline(i)}</li>`).join('')}</ul>`); list = null; } };
+  const out = []; let list = null, ol = false, para = [], table = null;
+  const cells = l => l.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  const flushTable = () => { if (!table) return; const [h, ...rows] = table.filter(r => !/^\|?\s*:?-{3,}/.test(r)); out.push(`<div class="table-wrap"><table><thead><tr>${cells(h).map(c => `<th>${mdInline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cells(r).map(c => `<td>${mdInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); table = null; };
+  const flushList = () => { if (list) { const t = ol ? 'ol' : 'ul'; out.push(`<${t}>${list.map(i => `<li>${mdInline(i)}</li>`).join('')}</${t}>`); list = null; } };
+  const flushPara = () => { if (para.length) { out.push(`<p>${mdInline(para.join(' '))}</p>`); para = []; } };
+  const flush = () => { flushPara(); flushList(); flushTable(); };
   for (const line of src.split('\n')) {
-    const l = line.trim(); let m;
+    const l = line.trim();
     if (!l) { flush(); continue; }
+    let m;
+    if (l.startsWith('|')) { flushPara(); flushList(); (table ||= []).push(l); continue; }
+    flushTable();
     if ((m = l.match(/^(#{2,3})\s+(.*)/))) { flush(); out.push(`<h${m[1].length}>${mdInline(m[2])}</h${m[1].length}>`); continue; }
-    if ((m = l.match(/^[-*]\s+(.*)/))) { if (para.length) { out.push(`<p>${mdInline(para.join(' '))}</p>`); para = []; } (list ||= []).push(m[1]); continue; }
+    if ((m = l.match(/^([-*]|\d+\.)\s+(.*)/))) { flushPara(); const o = /\d/.test(m[1]); if (list && o !== ol) flushList(); ol = o; (list ||= []).push(m[2]); continue; }
     if (list) flush();
     para.push(l);
   }
-  flush(); return out.join('\n');
+  flush();
+  return out.join('\n');
 }
 function readMdDir(dir, isBlog) {
   const D = path.join(ROOT, dir);
@@ -316,6 +327,11 @@ const guideLi = g => `<li><a href="/guias/${g.slug}/"><img class="g-cover" src="
 const fmtFecha = d => new Date(d + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' });
 
 // ---------------------------------------------------------------- páginas
+// Indexación (config.index): mientras AdSense revisa la web solo se indexan las páginas con más contenido.
+// Las fichas de cada gasolinera y los municipios pequeños se siguen generando y enlazando, pero con noindex.
+const INDEX_STATIONS = cfg.index?.stations ?? false;
+const MUN_MIN = cfg.index?.minStationsPerMunicipality ?? 5;
+
 async function main() {
   console.log(`✓ ${stations.length} gasolineras, ${MUNS.length} municipios, ${PROVS.length} provincias · precios del ${DATA.fecha}`);
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -411,6 +427,7 @@ ${PROVS.slice().sort((a, b) => (a.st.g95?.avg || 9) - (b.st.g95?.avg || 9)).map(
     const body = `<h1>Gasolineras más baratas de ${p.name} hoy</h1>
 <p class="lead">Precios de la gasolina y el diésel en las ${p.list.length} gasolineras de la provincia de ${p.name}, ordenadas de la más barata a la más cara.</p>
 ${updated}${statCards(p.st, NAT)}${ad('top')}
+${provText(p)}
 ${p.mapDims ? `<h2>Mapa de gasolineras de ${p.name}</h2><p>Cada punto es una gasolinera de la provincia. El color compara su precio con el de todas las gasolineras de España: en verde, las más baratas; en rojo, las más caras. Pulsa en un municipio de la tabla de abajo para ver sus precios uno a uno.</p>${mapBox(`/img/mapas/${p.slug}`, `Mapa de las gasolineras de ${p.name} coloreadas por precio`, p.mapDims, 'Cada punto es una gasolinera; el color indica su precio comparado con el resto de España. Los nombres marcan los municipios con más gasolineras.')}` : ''}
 <h2>Las más baratas para diésel</h2>${stationTable(cheapest(p.list, 'ga'), p.st, { showMun: true })}
 <h2>Las más baratas para gasolina 95</h2>${stationTable(cheapest(p.list, 'g95'), p.st, { showMun: true })}
@@ -428,6 +445,21 @@ ${muns.map(m => `<tr><td><a href="/gasolineras/${m.slug}/">${esc(m.name)}</a></t
       canonical: `/provincia/${p.slug}/`, crumbs: [['Provincias', '/provincias/'], [p.name, null]], body, jsonld: [faqLd(faq)]
     }));
     addUrl(`/provincia/${p.slug}/`, '0.9');
+  }
+
+  function provText(p) {
+    const txt = PROV_TXT[p.slug] || [];
+    const big = p.muns.filter(m => m.list.length >= 3 && m.st.ga);
+    const cheapM = big.slice().sort((a, b) => a.st.ga.avg - b.st.ga.avg).slice(0, 3);
+    const dearM = big.slice().sort((a, b) => b.st.ga.avg - a.st.ga.avg)[0];
+    const lowCost = p.list.filter(e => e.brand && LOWCOST.has(e.brand.slug)).length;
+    const h24 = p.list.filter(e => e.h24).length;
+    const spread = p.st.ga ? p.st.ga.max - p.st.ga.min : 0;
+    const datos = [];
+    if (cheapM.length >= 2) datos.push(`Entre los municipios con al menos tres gasolineras, el diésel medio más barato está hoy en ${cheapM.map(m => `${m.name} (${eur(m.st.ga.avg)})`).join(', ')}${dearM && !cheapM.includes(dearM) ? `; el más caro es ${dearM.name} (${eur(dearM.st.ga.avg)})` : ''}.`);
+    if (spread > 0.02) datos.push(`Entre la gasolinera más barata y la más cara de la provincia hay ${Math.round(spread * 100)} céntimos por litro de diésel: en un depósito de 50 litros son unos ${Math.round(spread * 50)} euros de diferencia.`);
+    datos.push(`${lowCost ? `${lowCost} de las ${p.list.length} gasolineras son de marcas de bajo coste, y` : 'No hay gasolineras de las grandes marcas de bajo coste, y'} ${h24 ? `${h24} abren las 24 horas` : 'ninguna declara horario de 24 horas'}.`);
+    return `<section class="prose"><h2>Repostar en ${p.name}</h2>${txt.map(t => `<p>${esc(t)}</p>`).join('')}<p>${esc(datos.join(' '))}</p></section>`;
   }
 
   // ------------------------------------------------ municipios
@@ -464,9 +496,9 @@ ${ad('bottom')}`;
     write(`gasolineras/${m.slug}/index.html`, layout({
       title: `Gasolineras en ${m.name}: precio gasolina y diésel hoy | ${cfg.siteName}`,
       description: `${n === 1 ? 'La gasolinera' : `Las ${n} gasolineras`} de ${m.name} (${p.name}) con sus precios de hoy.${cd ? ` Diésel desde ${eur(cd.p.ga)}` : ''}${cg ? `, gasolina 95 desde ${eur(cg.p.g95)}` : ''}.`.slice(0, 158),
-      canonical: `/gasolineras/${m.slug}/`, crumbs: [[p.name, `/provincia/${p.slug}/`], [m.name, null]], body, jsonld: [faqLd(faq)]
+      canonical: `/gasolineras/${m.slug}/`, crumbs: [[p.name, `/provincia/${p.slug}/`], [m.name, null]], body, jsonld: [faqLd(faq)], noindex: n < MUN_MIN
     }));
-    addUrl(`/gasolineras/${m.slug}/`, n > 3 ? '0.8' : '0.6');
+    if (n >= MUN_MIN) addUrl(`/gasolineras/${m.slug}/`, n > 8 ? '0.8' : '0.6');
   }
 
   // ------------------------------------------------ fichas de gasolinera
@@ -517,10 +549,10 @@ ${ad('bottom')}</article>`;
     write(`gasolinera/${e.slug}/index.html`, layout({
       title: `${e.name} ${m.name} (${e.addr}): precio gasolina y diésel hoy | ${cfg.siteName}`.replace(/\s+/g, ' '),
       description: `Precios de hoy en la gasolinera ${e.name} de ${e.addr}, ${m.name}: ${fuels.slice(0, 3).map(k => `${FUEL[k].short} ${eur(e.p[k])}`).join(', ')}. Horario y gasolineras más baratas cerca.`.slice(0, 158),
-      canonical: `/gasolinera/${e.slug}/`, crumbs: [[p.name, `/provincia/${p.slug}/`], [m.name, `/gasolineras/${m.slug}/`], [e.name, null]], body,
+      canonical: `/gasolinera/${e.slug}/`, crumbs: [[p.name, `/provincia/${p.slug}/`], [m.name, `/gasolineras/${m.slug}/`], [e.name, null]], body, noindex: !INDEX_STATIONS,
       jsonld: [{ '@context': 'https://schema.org', '@type': 'GasStation', name: `${e.name} ${m.name}`, url: `${BASE}/gasolinera/${e.slug}/`, address: { '@type': 'PostalAddress', streetAddress: e.addr, postalCode: e.cp, addressLocality: e.locName, addressRegion: p.name, addressCountry: 'ES' }, geo: { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lon }, ...(e.brand ? { brand: { '@type': 'Brand', name: e.brand.name } } : {}) }, faqLd(faq)]
     }));
-    addUrl(`/gasolinera/${e.slug}/`, '0.5');
+    if (INDEX_STATIONS) addUrl(`/gasolinera/${e.slug}/`, '0.5');
   }
 
   // ------------------------------------------------ combustibles
