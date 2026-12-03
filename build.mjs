@@ -448,21 +448,98 @@ ${muns.map(m => `<tr><td><a href="/gasolineras/${m.slug}/">${esc(m.name)}</a></t
     addUrl(`/provincia/${p.slug}/`, '0.9');
   }
 
+
+  // ---- texto automático de cada municipio, solo con datos
+  for (const m of MUNS) { m.lat = avg(m.list.map(e => e.lat)); m.lon = avg(m.list.map(e => e.lon)); }
+  const MGRID = new Map();
+  for (const m of MUNS) { const c = cell(m.lat, m.lon); if (!MGRID.has(c)) MGRID.set(c, []); MGRID.get(c).push(m); }
+  function munNear(m, radius = 20) {
+    const out = [], la = Math.floor(m.lat * 10), lo = Math.floor(m.lon * 10), r = Math.ceil(radius / 9);
+    for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (const x of MGRID.get(`${la + i}|${lo + j}`) || []) { if (x === m) continue; const d = km(m, x); if (d <= radius) out.push({ m: x, d }); }
+    return out.sort((a, b) => a.d - b.d);
+  }
+  const ROAD_RE = /\b(AP|A|N|R|M|C|E|[A-Z]{1,3})-(\d{1,4})\b/g;
+  const ROAD_CTX = /CTRA|CARRETERA|AUTOV|AUTOP|\bKM\b|KM\.|CR\.|CRTA|VARIANTE|RONDA|AVDA|AVENIDA|TRAVESIA|N-|A-/;
+  const isRoad = e => /\bKM\b|KM\.|KM\d|P\.K\.|PK /i.test(e.d) || /^(CTRA|CARRETERA|AUTOV|AUTOP|CR\.|CRTA)/i.test(e.d.trim());
+  const isPol = e => /POL[IÍ]GONO|POL\.|P\.\s?I\.|ZONA INDUSTRIAL|PARQUE EMPRESARIAL|PARQUE INDUSTRIAL|SECTOR /i.test(e.d);
+  const num = (n, uno, una) => n === 1 ? (una ? 'una' : uno) : String(n);
+  const lista = a => a.length <= 1 ? (a[0] || '') : `${a.slice(0, -1).join(', ')} y ${a[a.length - 1]}`;
+  const capi = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function munAuto(m, p) {
+    const L = m.list, n = L.length, key = m.slug, out = [];
+    // 1. dónde están: carreteras, polígonos, núcleos
+    const roads = {};
+    for (const e of L) if (ROAD_CTX.test(e.d.toUpperCase())) for (const [, a, b] of e.d.toUpperCase().matchAll(ROAD_RE)) { if (a === 'KM' || +b === 0) continue; const r = `${a}-${b}`; roads[r] = (roads[r] || 0) + 1; }
+    const topRoads = Object.entries(roads).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+    const nRoad = L.filter(isRoad).length, nPol = L.filter(isPol).length;
+    const locs = [...new Set(L.map(e => e.locName).filter(Boolean))];
+    const s1 = [];
+    if (n === 1) {
+      const e = L[0];
+      s1.push(isRoad(e) ? pick([`La única gasolinera de ${m.name} está en carretera: ${e.addr}.`, `${m.name} tiene una sola gasolinera, situada en ${e.addr}.`], key)
+        : pick([`La única gasolinera de ${m.name} está en ${e.addr}${e.locName && e.locName.toLowerCase() !== m.name.toLowerCase() ? `, en ${e.locName}` : ''}.`, `${m.name} tiene una sola gasolinera, en ${e.addr}.`], key));
+    } else {
+      const rl = lista(topRoads.map(r => `la ${r}`));
+      if (topRoads.length) s1.push(pick([`${capi(num(nRoad, 'una', true))} de las ${n} gasolineras de ${m.name} ${nRoad === 1 ? 'está' : 'están'} en carretera, ${topRoads.length > 1 && nRoad > 2 ? 'sobre todo en ' : 'en '}${rl}.`, topRoads.length > 1 ? `Las carreteras con más gasolineras en ${m.name} son ${rl}; en total, ${num(nRoad, 'una', true)} de sus ${n} estaciones ${nRoad === 1 ? 'está' : 'están'} en carretera.` : `La carretera con más gasolineras en ${m.name} es ${rl}; en total, ${num(nRoad, 'una', true)} de sus ${n} estaciones ${nRoad === 1 ? 'está' : 'están'} en carretera.`], key));
+      else if (nRoad) s1.push(`${capi(num(nRoad, 'una', true))} de las ${n} gasolineras de ${m.name} ${nRoad === 1 ? 'está' : 'están'} en carretera y el resto en el casco urbano.`);
+      else s1.push(pick([`Las ${n} gasolineras de ${m.name} están dentro del casco urbano o en sus accesos.`, `En ${m.name} no hay gasolineras en carretera de paso: las ${n} están en calles y avenidas del municipio.`], key));
+      if (nPol) s1.push(`${capi(num(nPol, 'una', true))} ${nPol === 1 ? 'está' : 'están'} en polígonos o zonas industriales, donde suelen estar las automáticas y los precios más bajos.`);
+      if (locs.length >= 2 && locs.length <= 6) s1.push(`Se reparten entre ${lista(locs)}.`);
+      else if (locs.length > 6) s1.push(`Se reparten entre ${locs.length} núcleos de población distintos del municipio.`);
+    }
+    out.push(s1.join(' '));
+    // 2. marcas
+    const br = {};
+    for (const e of L) { const b = e.brand ? e.brand.name : null; br[b || '·'] = (br[b || '·'] || 0) + 1; }
+    const indep = br['·'] || 0; delete br['·'];
+    const bl = Object.entries(br).sort((a, b) => b[1] - a[1]);
+    const lowCost = L.filter(e => e.brand && LOWCOST.has(e.brand.slug)).length;
+    const s2 = [];
+    if (n > 1) {
+      if (bl.length && bl[0][1] === n) s2.push(`Todas son de ${bl[0][0]}.`);
+      else if (bl.length) s2.push(pick([`La marca con más presencia es ${bl[0][0]} (${bl[0][1]} de ${n})${bl.length > 1 ? `, seguida de ${lista(bl.slice(1, 3).map(([b, c]) => `${b} (${c})`))}` : ''}.`, `Por marcas, ${lista(bl.slice(0, 3).map(([b, c]) => `${b} tiene ${c}`))}.`], key));
+      if (indep) s2.push(indep === 1 ? 'Hay una independiente o de una marca pequeña.' : `Hay ${indep} independientes o de marcas pequeñas.`);
+      s2.push(lowCost ? (lowCost === 1 ? 'Una es de las grandes cadenas de bajo coste.' : `De las grandes cadenas de bajo coste hay ${lowCost}.`) : 'No hay ninguna de las grandes cadenas de bajo coste.');
+    } else s2.push(L[0].brand ? `Es una gasolinera ${L[0].brand.name}${LOWCOST.has(L[0].brand.slug) ? ', una cadena de bajo coste' : ''}.` : 'Es una gasolinera independiente, sin una de las grandes marcas.');
+    const h24 = L.filter(e => e.h24).length, glp = L.filter(e => e.p.glp).length, gb = L.filter(e => e.p.gb).length, ad = L.filter(e => e.p.adblue).length;
+    const extra = [];
+    if (h24) extra.push(n === 1 ? 'abre las 24 horas' : `${num(h24, 'una', true)} ${h24 === 1 ? 'abre' : 'abren'} las 24 horas`);
+    if (glp) extra.push(n === 1 ? 'vende GLP' : `${num(glp, 'una', true)} ${glp === 1 ? 'vende' : 'venden'} GLP`);
+    if (gb) extra.push(n === 1 ? 'tiene gasóleo B agrícola' : `${num(gb, 'una', true)} ${gb === 1 ? 'tiene' : 'tienen'} gasóleo B agrícola`);
+    if (ad) extra.push(n === 1 ? 'vende AdBlue a granel' : `${num(ad, 'una', true)} ${ad === 1 ? 'vende' : 'venden'} AdBlue a granel`);
+    if (extra.length) s2.push(n === 1 ? capi(`${lista(extra)}.`) : `En total, ${lista(extra)}.`);
+    else if (n > 1) s2.push('Ninguna declara horario de 24 horas.');
+    out.push(s2.join(' '));
+    // 3. precio frente a la provincia y a los vecinos
+    const k = m.st.ga ? 'ga' : (m.st.g95 ? 'g95' : null);
+    if (k) {
+      const s3 = [];
+      const peers = p.muns.filter(x => x.st[k]);
+      const rank = peers.slice().sort((a, b) => a.st[k].avg - b.st[k].avg).indexOf(m) + 1;
+      const d = m.st[k].avg - p.st[k].avg, dn = m.st[k].avg - NAT[k].avg;
+      const c = x => `${Math.abs(x * 100).toFixed(1).replace('.', ',')} céntimos`;
+      if (peers.length >= 5) s3.push(pick([`Con el precio medio de hoy, ${m.name} es el ${rank}.º municipio más barato de ${peers.length} en la provincia de ${p.name} para ${low(k)}.`, `Para ${low(k)}, ${m.name} ocupa hoy el puesto ${rank} de ${peers.length} municipios de ${p.name}, ordenados del más barato al más caro.`], key));
+      s3.push(Math.abs(dn) < 0.005 ? 'Su precio medio está en la media de España.' : `Su precio medio está ${c(dn)} ${dn < 0 ? 'por debajo' : 'por encima'} de la media de España${Math.abs(d) >= 0.005 ? ` y ${c(d)} ${d < 0 ? 'por debajo' : 'por encima'} de la de la provincia` : ''}.`);
+      const vec = munNear(m, 20).filter(x => x.m.st[k]);
+      const cheaper = vec.filter(x => x.m.st[k].min < m.st[k].min - 0.01).slice(0, 3);
+      if (cheaper.length) s3.push(pick([`Si te pilla de camino, cerca hay gasolineras más baratas: ${lista(cheaper.map(x => `${x.m.name} (a unos ${Math.round(x.d)} km, desde ${eur(x.m.st[k].min)})`))}.`, `En los alrededores se puede repostar más barato en ${lista(cheaper.map(x => `${x.m.name}, a unos ${Math.round(x.d)} km (${eur(x.m.st[k].min)})`))}.`], key));
+      else if (vec.length) s3.push(`Ningún municipio en 20 km tiene hoy una gasolinera más barata para ${low(k)} que la más barata de ${m.name}.`);
+      out.push(s3.join(' '));
+    }
+    return out.filter(Boolean);
+  }
+
   function munText(m, p) {
-    const txt = MUN_TXT[m.slug];
-    if (!txt) return '';
+    const txt = MUN_TXT[m.slug] || [];
+    const auto = munAuto(m, p);
     const datos = [];
     const k = m.st.ga && m.st.ga.n >= 2 ? 'ga' : 'g95';
     const st = m.st[k], pst = p.st[k];
     if (st && st.n >= 2) {
       const spread = st.max - st.min;
       if (spread > 0.02) datos.push(`Hoy hay ${Math.round(spread * 100)} céntimos por litro de ${low(k)} entre la gasolinera más barata y la más cara de ${m.name}: unos ${Math.round(spread * 50)} euros en un depósito de 50 litros.`);
-      if (pst) { const d = st.avg - pst.avg; datos.push(Math.abs(d) < 0.005 ? `El precio medio está en la media de la provincia de ${p.name}.` : `El precio medio está ${Math.abs(d * 100).toFixed(1).replace('.', ',')} céntimos por litro ${d < 0 ? 'por debajo' : 'por encima'} de la media de la provincia de ${p.name}.`); }
     }
-    const lowCost = m.list.filter(e => e.brand && LOWCOST.has(e.brand.slug)).length;
-    const h24 = m.list.filter(e => e.h24).length;
-    datos.push(`${lowCost ? `${lowCost} de sus ${m.list.length} gasolineras son de marcas de bajo coste` : 'Ninguna de sus gasolineras es de las grandes marcas de bajo coste'} y ${h24 ? `${h24} abren las 24 horas` : 'ninguna declara horario de 24 horas'}.`);
-    return `<section class="prose"><h2>Repostar en ${esc(m.name)}</h2>${txt.map(t => `<p>${esc(t)}</p>`).join('')}<p>${esc(datos.join(' '))}</p></section>`;
+    return `<section class="prose"><h2>Repostar en ${esc(m.name)}</h2>${txt.map(t => `<p>${esc(t)}</p>`).join('')}${auto.map(t => `<p>${esc(t)}</p>`).join('')}${datos.length ? `<p>${esc(datos.join(' '))}</p>` : ''}</section>`;
   }
 
   function provText(p) {
