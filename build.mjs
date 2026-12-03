@@ -537,7 +537,7 @@ ${muns.map(m => `<tr><td><a href="/gasolineras/${m.slug}/">${esc(m.name)}</a></t
     const st = m.st[k], pst = p.st[k];
     if (st && st.n >= 2) {
       const spread = st.max - st.min;
-      if (spread > 0.02) datos.push(`Hoy hay ${Math.round(spread * 100)} céntimos por litro de ${low(k)} entre la gasolinera más barata y la más cara de ${m.name}: unos ${Math.round(spread * 50)} euros en un depósito de 50 litros.`);
+      if (spread > 0.02) datos.push(`Hoy hay ${Math.round(spread * 100)} céntimos por litro de ${low(k)} entre la gasolinera más barata y la más cara de ${m.name}: ${Math.round(spread * 50) <= 1 ? 'alrededor de 1 euro' : `unos ${Math.round(spread * 50)} euros`} en un depósito de 50 litros.`);
     }
     return `<section class="prose"><h2>Repostar en ${esc(m.name)}</h2>${txt.map(t => `<p>${esc(t)}</p>`).join('')}${auto.map(t => `<p>${esc(t)}</p>`).join('')}${datos.length ? `<p>${esc(datos.join(' '))}</p>` : ''}</section>`;
   }
