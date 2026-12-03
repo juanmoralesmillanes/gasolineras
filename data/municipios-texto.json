@@ -238,5 +238,215 @@
  "antequera": [
   "Antequera está en el centro de Andalucía, en el cruce de la A-92 (Sevilla–Granada) y la A-45 (Córdoba–Málaga). Por eso tiene muchas gasolineras para su tamaño, sobre todo en el Centro Logístico de Andalucía.",
   "Por el tráfico de camiones, las de polígono tienen precios muy competitivos. Si vas de paso, compara con las de la autovía."
+ ],
+ "irun": [
+  "Irun es la puerta de entrada a España desde Francia por la costa: por aquí pasan la AP-8 y la N-1, con mucho tráfico de camiones. El combustible suele ser más barato en España que en Francia, así que muchos conductores franceses cruzan para repostar. Por eso Irun tiene muchas gasolineras para su tamaño, sobre todo en la zona de Behobia y en los accesos a la frontera."
+ ],
+ "paterna": [
+  "Paterna, en el área metropolitana de València, tiene grandes polígonos como Fuente del Jarro y el parque tecnológico, además de la autovía CV-35 hacia Llíria y la A-7. Por eso concentra muchas gasolineras, varias de ellas automáticas con precios ajustados. Si vives en València, puede salir más barato repostar aquí que dentro de la ciudad."
+ ],
+ "arrecife": [
+  "Arrecife es la capital de Lanzarote y donde se concentra buena parte de las gasolineras de la isla, junto al puerto y en las carreteras hacia el aeropuerto y el norte. Como en todo Canarias, el combustible es más barato que en la península por su régimen fiscal propio, aunque en las islas más pequeñas hay menos competencia."
+ ],
+ "jaen": [
+  "Jaén está en la A-44, la autovía que une Granada con la A-4 en Bailén. Sus gasolineras se reparten entre la ronda, los accesos de autovía y el polígono de Los Olivares. La provincia, rodeada de olivar, suele tener precios por debajo de la media nacional."
+ ],
+ "logrono": [
+  "Logroño está en el valle del Ebro, junto a la AP-68 y la A-12 hacia Burgos, y es el paso del Camino de Santiago. Sus gasolineras están en las rondas y en polígonos como Cantabria y La Portalada. La Rioja suele tener precios cerca de la media nacional."
+ ],
+ "ciudad-real": [
+  "Ciudad Real, capital de su provincia, está en la A-43 hacia Puertollano y Manzanares. Sus gasolineras están en la ronda y en los polígonos de Larache y Avanzado. Castilla-La Mancha suele estar entre las comunidades con combustible más barato."
+ ],
+ "reus": [
+  "Reus es la segunda ciudad del Camp de Tarragona, junto al aeropuerto y a pocos kilómetros de la costa. Sus gasolineras están en las rondas, en la autovía hacia Tarragona y en el polígono Agro-Reus. Hay bastante competencia con las de Tarragona y Cambrils."
+ ],
+ "siero": [
+  "Siero, en el centro de Asturias, es un municipio de paso entre Oviedo, Gijón y el oriente, con la A-64 y la A-66 cruzando su término. Tiene varios polígonos y grandes superficies en Lugones y Pola de Siero, con gasolineras de precio competitivo."
+ ],
+ "girona": [
+  "Girona está en la AP-7 y la N-II hacia la frontera francesa. Sus gasolineras se reparten entre las salidas de la ciudad, el aeropuerto y polígonos como Mas Xirgu. Como toda la provincia, recibe conductores franceses que aprovechan que el combustible suele ser más barato en España."
+ ],
+ "estepona": [
+  "Estepona, en la Costa del Sol occidental, tiene sus gasolineras en la A-7 y la AP-7 a lo largo de la costa y en el casco urbano. Por la demanda turística los precios suelen estar algo por encima de la media provincial; las automáticas del interior pueden salir más baratas."
+ ],
+ "aguimes": [
+  "Agüimes, en el sureste de Gran Canaria, incluye Arinaga y su gran polígono industrial, uno de los mayores de Canarias. Por eso tiene muchas gasolineras para su tamaño, con mucho tráfico de camiones y furgonetas. Por el régimen fiscal canario, el combustible es más barato que en la península."
+ ],
+ "oviedo": [
+  "Oviedo, capital de Asturias, tiene sus gasolineras en la ronda sur, la autovía Y hacia Gijón y Avilés y la A-63 hacia el occidente. En el centro de la ciudad quedan pocas. En Siero y Llanera, junto a Oviedo, hay polígonos con estaciones a menudo más baratas."
+ ],
+ "la-jonquera": [
+  "La Jonquera es el último pueblo antes de la frontera francesa por la AP-7 y la N-II. Por aquí pasan miles de camiones cada día, y muchos conductores repostan antes de entrar en Francia, donde el combustible suele ser más caro. Por eso un municipio tan pequeño tiene tantas gasolineras, varias de ellas grandes estaciones para camiones."
+ ],
+ "algeciras": [
+  "Algeciras es uno de los mayores puertos de Europa, con mucho tráfico de camiones y del paso del Estrecho hacia Marruecos. Sus gasolineras están en la A-7, la autovía hacia Cádiz y Jerez, y en la zona portuaria. En verano, con la Operación Paso del Estrecho, la demanda se dispara."
+ ],
+ "huelva": [
+  "Huelva tiene sus gasolineras en la autovía A-49 hacia Sevilla, en la carretera de Punta Umbría y en la zona del polo químico y el puerto. Por la cercanía de Portugal, donde el combustible suele ser más caro, algunos conductores portugueses repostan en la provincia."
+ ],
+ "riba-roja-de-turia": [
+  "Riba-roja de Túria, junto a València, tiene grandes polígonos logísticos al lado de la A-3 y la autovía de circunvalación A-7. Por eso hay muchas gasolineras para su tamaño, varias para camiones y automáticas, con precios competitivos."
+ ],
+ "valdepenas": [
+  "Valdepeñas, famosa por sus vinos, está en la A-4 entre Madrid y Andalucía. Muchas de sus gasolineras están en la autovía, con mucho tráfico de paso. Si viajas por la A-4, desviarte al casco urbano puede salir algo más barato que parar en un área de servicio."
+ ],
+ "motril": [
+  "Motril, en la costa de Granada, tiene puerto y está en el cruce de la A-7 por la costa y la A-44 hacia Granada. Sus gasolineras están en las autovías, en la zona del puerto y en la vega. En verano la costa tiene mucha demanda."
+ ],
+ "tudela": [
+  "Tudela, capital de la Ribera de Navarra, está en la AP-68 y la AP-15 y en la N-232 del valle del Ebro. Tiene polígonos con mucho tráfico agrícola y de transporte. Navarra suele tener precios cerca o por debajo de la media nacional."
+ ],
+ "velez-malaga": [
+  "Vélez-Málaga es la capital de la Axarquía e incluye Torre del Mar en la costa. Sus gasolineras están en la A-7, en la carretera hacia el interior y en el núcleo de Torre del Mar, con más demanda en verano."
+ ],
+ "valdemoro": [
+  "Valdemoro, al sur de Madrid, está en la A-4 y la R-4, con polígonos logísticos junto a la autovía. Como en el resto del sur metropolitano, hay competencia entre automáticas y estaciones de polígono, con precios por debajo de los de la capital."
+ ],
+ "torre-pacheco": [
+  "Torre-Pacheco, en el Campo de Cartagena, es un municipio agrícola con mucho tráfico de camiones y maquinaria. Sus gasolineras se reparten entre los núcleos de Roldán, Balsicas y la carretera hacia el Mar Menor. Como en toda Murcia, abundan las automáticas."
+ ],
+ "avila": [
+  "Ávila está en la AP-6 y la AP-51 hacia Madrid, la A-50 hacia Salamanca y la N-110. Sus gasolineras están en las salidas de la ciudad y en el polígono de Las Hervencias. Castilla y León suele tener precios por debajo de la media nacional."
+ ],
+ "caceres": [
+  "Cáceres está en la A-58 hacia Trujillo y la A-5, y cerca de la A-66 de la Vía de la Plata. Sus gasolineras están en la ronda y en los polígonos de Las Capellanías y Charca Musia. Extremadura suele estar cerca de la media nacional."
+ ],
+ "palencia": [
+  "Palencia está en la A-62 entre Valladolid y Burgos y en la A-67 hacia Santander. Sus gasolineras están en las salidas de la ciudad y en el polígono de Nuestra Señora de los Ángeles. Castilla y León suele tener precios por debajo de la media nacional."
+ ],
+ "torrent": [
+  "Torrent, en l'Horta Sud, tiene sus gasolineras en la A-7 y la CV-36 hacia València y en sus polígonos. Hay mucha competencia con los municipios vecinos del área metropolitana, con varias automáticas."
+ ],
+ "ponferrada": [
+  "Ponferrada, capital del Bierzo, está en la A-6 entre Madrid y Galicia. Sus gasolineras están en los accesos a la autovía, en la ciudad y en el polígono del Bayo. Es parada habitual de quien viaja entre la meseta y Galicia."
+ ],
+ "nijar": [
+  "Níjar es uno de los municipios más extensos de España e incluye el Parque Natural de Cabo de Gata y grandes zonas de invernaderos en el Campo de Níjar. Sus gasolineras están en la A-7 y en núcleos como San Isidro y Campohermoso. En la zona del parque natural hay pocas estaciones."
+ ],
+ "rivas-vaciamadrid": [
+  "Rivas-Vaciamadrid, al sureste de Madrid, está en la A-3 hacia Valencia y la M-50. Sus gasolineras están junto a la autovía y en sus zonas comerciales e industriales, con competencia entre automáticas."
+ ],
+ "roquetas-de-mar": [
+  "Roquetas de Mar combina invernaderos y turismo de playa. Sus gasolineras están en la A-7, en la carretera hacia Almería y en las urbanizaciones de la costa. En verano la población crece mucho y también la demanda."
+ ],
+ "badalona": [
+  "Badalona, junto a Barcelona, tiene sus gasolineras en la autopista C-31, la ronda Litoral y la B-20 y en polígonos como el de Montigalà y la zona del puerto. Suelen ser algo más baratas que las de Barcelona ciudad."
+ ],
+ "toledo": [
+  "Toledo está en la A-42 hacia Madrid y la A-40. Sus gasolineras están en los barrios de Santa María de Benquerencia (el polígono), Buenavista y los accesos de autovía. En el casco histórico no hay gasolineras."
+ ],
+ "don-benito": [
+  "Don Benito, en las Vegas del Guadiana, es un centro agrícola con mucho tráfico de maquinaria y camiones. Forma una conurbación con Villanueva de la Serena. Sus gasolineras están en la carretera hacia Mérida y en los polígonos, y varias venden gasóleo B agrícola."
+ ],
+ "pinto": [
+  "Pinto, al sur de Madrid, está en la A-4 y la M-506, con grandes polígonos logísticos. Las gasolineras automáticas y de polígono suelen tener precios por debajo de los de Madrid capital."
+ ],
+ "san-sebastian-de-los-reyes": [
+  "San Sebastián de los Reyes, al norte de Madrid, está en la A-1 y la M-12, con grandes centros comerciales y zonas empresariales. Las gasolineras de los centros comerciales y las automáticas suelen tener los mejores precios."
+ ],
+ "mataro": [
+  "Mataró, capital del Maresme, está en la autopista C-32 y la N-II que recorre la costa. Sus gasolineras están en los accesos de la autopista, en la N-II y en sus polígonos. Suelen ser más baratas que las de Barcelona ciudad."
+ ],
+ "salamanca": [
+  "Salamanca está en la A-62 hacia Valladolid y Portugal, la A-66 de la Vía de la Plata y la A-50 hacia Ávila. Sus gasolineras están en las rondas y en los polígonos de los municipios vecinos. Por la cercanía de Portugal, también repostan aquí conductores portugueses."
+ ],
+ "gandia": [
+  "Gandia, en la Safor, tiene sus gasolineras en la N-332, la AP-7 y la carretera del Grau y la playa. En verano la población crece mucho por el turismo. Las automáticas del casco urbano suelen tener precios más bajos que las de la costa."
+ ],
+ "coslada": [
+  "Coslada, junto al aeropuerto de Madrid, tiene uno de los mayores centros de transporte de España en su término. Está en la A-2, la M-40 y la M-21. Por el tráfico de camiones, hay bastantes estaciones con precios competitivos."
+ ],
+ "donostia-san-sebastian": [
+  "Donostia-San Sebastián tiene pocas gasolineras para su tamaño: la ciudad es compacta y con poco suelo industrial. Las que hay están en las avenidas de entrada y en la variante de la AP-8. En los municipios vecinos, como Lasarte-Oria, Hernani o Errenteria, hay más opciones."
+ ],
+ "collado-villalba": [
+  "Collado Villalba está en la A-6, al pie de la sierra de Guadarrama. Es paso de quien va hacia Segovia y el noroeste. Sus gasolineras están en la autovía y en sus zonas comerciales. Las de autovía suelen ser algo más caras."
+ ],
+ "huesca": [
+  "Huesca está en la A-23, la autovía entre Zaragoza y el Pirineo, y en la A-22 hacia Lleida. Sus gasolineras están en las salidas de la ciudad y en el polígono Sepes. Es la última gran ciudad antes de subir a los valles pirenaicos."
+ ],
+ "cadiz": [
+  "Cádiz ocupa una isla unida a tierra por un istmo y tiene muy poco suelo, así que hay pocas gasolineras para su población. Las que hay están en la avenida principal y en la zona extramuros. En San Fernando, Puerto Real y Chiclana hay más opciones."
+ ],
+ "villarrobledo": [
+  "Villarrobledo, en La Mancha de Albacete, es uno de los grandes municipios vinícolas de España. Tiene mucho tráfico agrícola, y varias de sus gasolineras venden gasóleo B. Está en la N-310, entre La Roda y Tomelloso."
+ ],
+ "manresa": [
+  "Manresa, capital del Bages, está en el Eix Transversal (C-25) y la C-16 hacia Barcelona y Berga. Sus gasolineras están en las rondas y en polígonos como Bufalvent y Els Dolors."
+ ],
+ "lucena": [
+  "Lucena, en el sur de Córdoba, es un importante centro industrial del mueble y el frío industrial, junto a la A-45 entre Córdoba y Málaga. Sus polígonos tienen bastantes gasolineras con precios competitivos."
+ ],
+ "arganda-del-rey": [
+  "Arganda del Rey está en la A-3 hacia Valencia, con grandes polígonos industriales. Las gasolineras automáticas y de polígono suelen tener precios por debajo de los de Madrid capital."
+ ],
+ "parla": [
+  "Parla, en el sur de Madrid, tiene sus gasolineras en la A-42 hacia Toledo y en sus polígonos. Hay competencia con las de Getafe, Pinto y Fuenlabrada."
+ ],
+ "arona": [
+  "Arona, en el sur de Tenerife, incluye Los Cristianos y Las Américas y el aeropuerto Tenerife Sur está muy cerca. Sus gasolineras están en la autopista TF-1 y en las zonas turísticas. Por el régimen fiscal canario, el combustible es más barato que en la península."
+ ],
+ "carmona": [
+  "Carmona está en la A-4 entre Sevilla y Córdoba. Muchas de sus gasolineras están en la autovía, con mucho tráfico de paso, y en sus polígonos. Es un municipio agrícola extenso, con estaciones que venden gasóleo B."
+ ],
+ "figueres": [
+  "Figueres, capital del Alt Empordà, está en la AP-7 y la N-II, a pocos kilómetros de Francia. Muchos conductores franceses repostan en la zona porque el combustible suele ser más barato que en su país."
+ ],
+ "onda": [
+  "Onda, en la Plana Baixa de Castelló, es uno de los grandes centros de la industria cerámica, con mucho tráfico de camiones. Sus polígonos tienen bastantes gasolineras, varias de ellas automáticas."
+ ],
+ "aviles": [
+  "Avilés tiene puerto y una gran zona industrial, y está en la A-8 y la autovía Y hacia Oviedo y Gijón. Sus gasolineras están en los accesos a la ciudad y en los polígonos."
+ ],
+ "utrera": [
+  "Utrera, en la campiña sevillana, está en la A-376 hacia Sevilla y la carretera hacia Los Palacios. Es un municipio agrícola extenso, con varias gasolineras que venden gasóleo B."
+ ],
+ "zamora": [
+  "Zamora está en la A-66 de la Vía de la Plata y la A-11 del Duero. Sus gasolineras están en las salidas de la ciudad y en el polígono de Los Llanos. Castilla y León suele tener precios por debajo de la media nacional."
+ ],
+ "ecija": [
+  "Écija está en la A-4 entre Sevilla y Córdoba, en plena campiña. Muchas de sus gasolineras están en la autovía. Es un municipio agrícola muy extenso, con mucho tráfico de maquinaria."
+ ],
+ "granollers": [
+  "Granollers, capital del Vallès Oriental, está en la AP-7, la C-17 y la C-60. Tiene muchos polígonos con gasolineras automáticas y de precio competitivo."
+ ],
+ "pontevedra": [
+  "Pontevedra está en la AP-9 entre Vigo y Santiago y en la carretera de las Rías Baixas hacia Sanxenxo. Sus gasolineras están en las salidas de la ciudad y en el polígono O Campiño."
+ ],
+ "mijas": [
+  "Mijas incluye el pueblo blanco de la sierra y la costa de La Cala y Las Lagunas. Sus gasolineras están en la A-7, la AP-7 y la carretera de Fuengirola. Hay mucha demanda turística, sobre todo en verano."
+ ],
+ "san-fernando-de-henares": [
+  "San Fernando de Henares, junto al aeropuerto de Madrid, está en la A-2 y la M-50, con polígonos logísticos. Las automáticas y de polígono suelen tener buenos precios."
+ ],
+ "vic": [
+  "Vic, capital de Osona, está en la C-17 entre Barcelona y Ripoll, con mucha industria cárnica y de transporte. Sus gasolineras están en la autovía y en los polígonos."
+ ],
+ "los-realejos": [
+  "Los Realejos, en el norte de Tenerife, junto al Puerto de la Cruz, tiene sus gasolineras en la carretera del norte y en sus barrios. Por el régimen fiscal canario, el combustible es más barato que en la península."
+ ],
+ "san-javier": [
+  "San Javier, junto al Mar Menor, incluye parte de La Manga y Santiago de la Ribera. Sus gasolineras están en la AP-7, la carretera de La Manga y los núcleos de costa. En verano la demanda crece mucho."
+ ],
+ "mazarron": [
+  "Mazarrón tiene un puerto y una costa turística, además de mucha agricultura de invernadero. Sus gasolineras están en la autovía RM-3 hacia Totana, en el pueblo y en el puerto. Como en toda Murcia, abundan las automáticas."
+ ],
+ "alzira": [
+  "Alzira, capital de la Ribera Alta, está en la A-7 y la N-340, rodeada de naranjos. Tiene mucho tráfico agrícola, y varias gasolineras venden gasóleo B."
+ ],
+ "adeje": [
+  "Adeje, en el sur de Tenerife, incluye Costa Adeje, una de las zonas turísticas más grandes de Canarias. Sus gasolineras están en la autopista TF-1 y en las zonas hoteleras. Por el régimen fiscal canario, el combustible es más barato que en la península."
+ ],
+ "aranda-de-duero": [
+  "Aranda de Duero está en la A-1 entre Madrid y Burgos y en la A-11 del Duero. Muchas de sus gasolineras están en las autovías, con mucho tráfico de paso y de camiones. Es capital de la Ribera del Duero."
+ ],
+ "cuenca": [
+  "Cuenca está en la A-40 hacia Madrid y la N-320, y tiene sus gasolineras en las salidas de la ciudad y en el polígono de La Cerrajera. En el casco antiguo no hay gasolineras."
+ ],
+ "benalmadena": [
+  "Benalmádena, en la Costa del Sol, tiene sus gasolineras en la A-7 y la AP-7 y en Arroyo de la Miel. Por la demanda turística los precios suelen estar algo por encima de la media provincial."
+ ],
+ "tomelloso": [
+  "Tomelloso, en La Mancha de Ciudad Real, es uno de los grandes municipios vinícolas de España. Tiene mucho tráfico agrícola y varias gasolineras venden gasóleo B."
  ]
 }
