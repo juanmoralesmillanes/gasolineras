@@ -15,13 +15,21 @@ async function main() {
   let raw;
   if (process.argv[2]) raw = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   else {
+    // El servicio del Ministerio a veces responde 503 durante unos minutos (p. ej. 03/12/2026):
+    // se reintenta con esperas crecientes, unos 15 minutos en total, antes de dar el fallo.
+    const esperas = [15, 30, 60, 120, 240, 420]; // segundos
     let last;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i <= esperas.length; i++) {
       try {
         const r = await fetch(URL, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(120000) });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         raw = await r.json(); break;
-      } catch (e) { last = e; await new Promise(ok => setTimeout(ok, 10000)); }
+      } catch (e) {
+        last = e;
+        if (i === esperas.length) break;
+        console.log(`Intento ${i + 1} fallido (${e.message}); reintento en ${esperas[i]} s`);
+        await new Promise(ok => setTimeout(ok, esperas[i] * 1000));
+      }
     }
     if (!raw) throw last;
   }
