@@ -200,7 +200,7 @@ ${body}
     <div><strong>${esc(cfg.siteName)}</strong><p>${esc(cfg.tagline)}. Precios oficiales del Ministerio para la Transición Ecológica y el Reto Demográfico. Pueden variar a lo largo del día: confirma siempre el precio en el surtidor.</p></div>
     <div><h3>Provincias</h3>${['madrid', 'barcelona', 'valencia', 'sevilla', 'malaga', 'alicante', 'murcia', 'cadiz', 'a-coruna', 'bizkaia'].filter(s => PROV_BY_SLUG[s]).map(s => `<a href="/provincia/${s}/">Gasolineras en ${PROV_BY_SLUG[s].name}</a>`).join('')}<a href="/provincias/">Todas las provincias</a></div>
     <div><h3>Combustibles</h3>${['g95', 'ga', 'g98', 'gap', 'glp'].map(k => `<a href="/combustible/${FUEL[k].slug}/">Precio ${low(k)}</a>`).join('')}</div>
-    <div><h3>Información</h3><a href="/calculadora-ahorro/">Calculadora de ahorro</a><a href="/evolucion-precios/">Evolución de precios</a><a href="/blog/">Blog e informes semanales</a><a href="/guias/">Guías</a><a href="/sobre-nosotros/">Sobre nosotros</a><a href="/contacto/">Contacto</a><a href="/aviso-legal/">Aviso legal</a><a href="/privacidad/">Política de privacidad</a><a href="/cookies/">Política de cookies</a>${cfg.analytics?.gaId ? '<a href="#" data-cookies>Preferencias de cookies</a>' : ''}</div>
+    <div><h3>Información</h3><a href="/calculadora-ahorro/">Calculadora de ahorro</a><a href="/evolucion-precios/">Evolución de precios</a><a href="/blog/">Blog e informes semanales</a><a href="/guias/">Guías</a><a href="/sobre-nosotros/">Sobre nosotros</a><a href="/como-funciona/">Cómo funciona</a><a href="/contacto/">Contacto</a><a href="/aviso-legal/">Aviso legal</a><a href="/privacidad/">Política de privacidad</a><a href="/cookies/">Política de cookies</a>${cfg.analytics?.gaId ? '<a href="#" data-cookies>Preferencias de cookies</a>' : ''}</div>
   </div>
   <p class="wrap copy">© ${YEAR} ${esc(cfg.siteName)} · Fuente de los precios: Geoportal de Hidrocarburos, Ministerio para la Transición Ecológica y el Reto Demográfico.</p>
 </footer>
@@ -795,8 +795,19 @@ ${ad('top')}
     'privacidad': ['Política de privacidad', `<p><strong>Responsable del tratamiento:</strong> ${esc(cfg.ownerName)}${cfg.ownerNif ? `, NIF ${esc(cfg.ownerNif)}` : ''}${cfg.ownerAddress ? `, ${esc(cfg.ownerAddress)}` : ''}. Contacto: ${esc(cfg.contactEmail)}.</p><p>No pedimos registro. Tus gasolineras favoritas se guardan solo en tu navegador.</p><p><strong>Ubicación.</strong> Si usas la función «Cerca de mí», tu posición se usa únicamente en tu dispositivo para calcular distancias. No se envía a ningún servidor ni se guarda.</p>${cfg.analytics?.gaId ? '<p><strong>Estadísticas.</strong> Si lo aceptas en el aviso de cookies, usamos Google Analytics (Google Ireland Ltd.) para saber cuántas personas visitan la web. Puedes cambiar tu elección desde «Preferencias de cookies» en el pie de página.</p>' : ''}<p><strong>Publicidad.</strong> Este sitio utiliza Google AdSense. Google y sus socios pueden usar cookies para mostrar anuncios basados en tus visitas a este y otros sitios. Puedes desactivar la publicidad personalizada en <a href="https://adssettings.google.com" rel="nofollow">la configuración de anuncios de Google</a>.</p><p>Puedes ejercer tus derechos de acceso, rectificación, supresión y oposición escribiendo a ${esc(cfg.contactEmail)}.</p>`],
     'cookies': ['Política de cookies', `<p>Las cookies son pequeños archivos que la web guarda en tu navegador.</p><ul><li><strong>Técnicas (sin consentimiento):</strong> guardamos en tu navegador tus gasolineras favoritas y tu elección sobre las cookies.</li>${cfg.analytics?.gaId ? '<li><strong>Analíticas (solo si las aceptas):</strong> Google Analytics usa las cookies <code>_ga</code> y <code>_ga_*</code> durante un máximo de 2 años.</li>' : ''}${cfg.adsense?.client ? '<li><strong>Publicitarias (solo si las aceptas):</strong> Google AdSense y sus socios usan cookies para mostrar anuncios y medir su rendimiento.</li>' : ''}</ul><p>Puedes cambiar tu elección desde «Preferencias de cookies» en el pie de página o borrar las cookies desde tu navegador.</p>`]
   };
+  // páginas escritas en Markdown (data/paginas/slug.md: 1.ª línea "# Título", 2.ª "> descripción") sustituyen o amplían las de arriba
+  const PAG_DIR = path.join(ROOT, 'data/paginas');
+  const pagDesc = {};
+  if (fs.existsSync(PAG_DIR)) for (const f of fs.readdirSync(PAG_DIR).filter(f => f.endsWith('.md'))) {
+    const lines = fs.readFileSync(path.join(PAG_DIR, f), 'utf8').replace(/\r/g, '').split('\n');
+    const t = lines.shift().replace(/^#\s*/, '').trim();
+    const d = (lines[0] || '').startsWith('>') ? lines.shift().replace(/^>\s*/, '').trim() : '';
+    const slug = f.replace(/\.md$/, '');
+    legal[slug] = [t, md(lines.join('\n').trim().replaceAll('{email}', cfg.contactEmail).replaceAll('{titular}', cfg.ownerName))];
+    pagDesc[slug] = d;
+  }
   for (const [slug, [t, html]] of Object.entries(legal)) {
-    write(`${slug}/index.html`, layout({ title: `${t} | ${cfg.siteName}`, description: `${t} de ${cfg.siteName}.`, canonical: `/${slug}/`, crumbs: [[t, null]], body: `<article class="prose"><h1>${t}</h1>${html}<p class="muted">Última actualización: ${esc(cfg.legalUpdated || TODAY)}</p></article>` }));
+    write(`${slug}/index.html`, layout({ title: `${t} | ${cfg.siteName}`, description: pagDesc[slug] || `${t} de ${cfg.siteName}.`, canonical: `/${slug}/`, crumbs: [[t, null]], body: `<article class="prose"><h1>${t}</h1>${html}<p class="muted">Última actualización: ${esc(cfg.legalUpdated || TODAY)}</p></article>` }));
     addUrl(`/${slug}/`, '0.2');
   }
 
