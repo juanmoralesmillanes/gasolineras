@@ -529,6 +529,12 @@ ${muns.map(m => `<tr><td><a href="/gasolineras/${m.slug}/">${esc(m.name)}</a></t
     return out.filter(Boolean);
   }
 
+  function stationListLd(m, p) {
+    const k = m.st.ga ? 'ga' : 'g95';
+    const L = m.list.filter(e => e.p[k]).sort((a, b) => a.p[k] - b.p[k]).slice(0, 20);
+    return { '@context': 'https://schema.org', '@type': 'ItemList', name: `Gasolineras en ${m.name}`, numberOfItems: L.length, itemListElement: L.map((e, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'GasStation', name: `${e.name} ${m.name}`, url: `${BASE}/gasolinera/${e.slug}/`, address: { '@type': 'PostalAddress', streetAddress: e.addr, postalCode: e.cp, addressLocality: e.locName || m.name, addressRegion: p.name, addressCountry: 'ES' }, geo: { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lon }, ...(e.brand ? { brand: { '@type': 'Brand', name: e.brand.name } } : {}), ...(e.h24 ? { openingHours: 'Mo-Su 00:00-23:59' } : {}) } })) };
+  }
+
   function munText(m, p) {
     const txt = MUN_TXT[m.slug] || [];
     const auto = munAuto(m, p);
@@ -592,7 +598,7 @@ ${ad('bottom')}`;
     write(`gasolineras/${m.slug}/index.html`, layout({
       title: `Gasolineras en ${m.name}: precio gasolina y diésel hoy | ${cfg.siteName}`,
       description: `${n === 1 ? 'La gasolinera' : `Las ${n} gasolineras`} de ${m.name} (${p.name}) con sus precios de hoy.${cd ? ` Diésel desde ${eur(cd.p.ga)}` : ''}${cg ? `, gasolina 95 desde ${eur(cg.p.g95)}` : ''}.`.slice(0, 158),
-      canonical: `/gasolineras/${m.slug}/`, crumbs: [[p.name, `/provincia/${p.slug}/`], [m.name, null]], body, jsonld: [faqLd(faq)], noindex: n < MUN_MIN
+      canonical: `/gasolineras/${m.slug}/`, crumbs: [[p.name, `/provincia/${p.slug}/`], [m.name, null]], body, jsonld: [faqLd(faq), stationListLd(m, p)], noindex: n < MUN_MIN
     }));
     if (n >= MUN_MIN) addUrl(`/gasolineras/${m.slug}/`, n > 8 ? '0.8' : '0.6');
   }
