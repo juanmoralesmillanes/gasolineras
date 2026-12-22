@@ -9,19 +9,22 @@ import { fileURLToPath } from 'node:url';
 import { compact, daySummary, saveHistory } from './medias.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const URL = 'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
+// El Ministerio movió el servicio a energia.serviciosmin.gob.es en diciembre de 2026; el dominio antiguo (503) queda de respaldo.
+const RUTA = '/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
+const HOSTS = ['https://energia.serviciosmin.gob.es', 'https://sedeaplicaciones.minetur.gob.es'];
 
 async function main() {
   let raw;
   if (process.argv[2]) raw = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   else {
     let last;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 6; i++) {
+      const url = HOSTS[i % HOSTS.length] + RUTA;
       try {
-        const r = await fetch(URL, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(120000) });
+        const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(60000) });
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        raw = await r.json(); break;
-      } catch (e) { last = e; await new Promise(ok => setTimeout(ok, 10000)); }
+        raw = JSON.parse(await r.text()); break;
+      } catch (e) { last = e; console.error(`  ${url} → ${e.message} ${e.cause?.code || ''}`); await new Promise(ok => setTimeout(ok, 5000)); }
     }
     if (!raw) throw last;
   }
