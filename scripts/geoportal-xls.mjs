@@ -22,7 +22,10 @@ export async function descargarXls() {
   return Buffer.from(await r.arrayBuffer());
 }
 
-export async function leerXls(buf, previas) {
+export async function leerXls(buf, actuales, antiguas = []) {
+  // las antiguas son gasolineras que en su día tuvieron precio y dejaron de comunicarlo: sirven para recuperar su id
+  const ids = new Set(actuales.map(e => e.id));
+  const previas = [...actuales, ...antiguas.filter(e => !ids.has(e.id))];
   const { default: XLSX } = await import('xlsx');
   const wb = XLSX.read(buf, { type: 'buffer' });
   const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
@@ -63,14 +66,14 @@ export async function leerXls(buf, previas) {
   let nuevas = 0, sinMun = 0; const res = [];
   out.forEach((e, i) => {
     const q = de.get(i); let { prov, ...x } = e;
-    if (q) { res.push({ id: q.id, ...x, idm: q.idm, idp: q.idp, ccaa: q.ccaa }); return; }
+    if (q) { res.push({ id: q.id, ...x, mun: q.mun, loc: q.loc || x.loc, idm: q.idm, idp: q.idp, ccaa: q.ccaa }); return; }
     const m = idm.get(`${x.cp.slice(0, 2)}|${norm(x.mun)}`); if (!m) { sinMun++; return; }
     nuevas++;
-    res.push({ id: 'g' + crypto.createHash('sha1').update(`${x.lat}|${x.lon}|${norm(x.d)}`).digest('hex').slice(0, 8), ...x, idm: m.idm, idp: m.idp, ccaa: m.ccaa });
+    res.push({ id: 'g' + crypto.createHash('sha1').update(`${x.lat}|${x.lon}|${norm(x.d)}`).digest('hex').slice(0, 8), ...x, mun: m.mun, idm: m.idm, idp: m.idp, ccaa: m.ccaa });
   });
   console.log(`  Geoportal: ${out.length} filas · ${de.size} emparejadas · ${nuevas} nuevas · ${sinMun} sin municipio conocido (omitidas)`);
   if (sinMun) console.log('  Omitidas:', JSON.stringify([...new Set(out.filter((e, i) => !de.has(i) && !idm.get(`${e.cp.slice(0, 2)}|${norm(e.mun)}`)).map(e => `${e.cp} ${e.mun}`))]));
-  if (de.size < previas.length * 0.9) throw new Error('Se han emparejado muy pocas gasolineras; no se guarda nada');
+  if (de.size < actuales.length * 0.9) throw new Error('Se han emparejado muy pocas gasolineras; no se guarda nada');
   // fecha de generación del archivo, p. ej. "22/12/2026 21:00"
   const fm = JSON.stringify(rows.slice(0, hi)).match(/(\d{2}\/\d{2}\/\d{4}) (\d{1,2}:\d{2})/);
   // mismo orden de campos que compact()

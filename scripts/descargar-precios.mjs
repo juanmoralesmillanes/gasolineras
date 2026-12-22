@@ -37,7 +37,7 @@ async function main() {
   } else {
     console.log('  El servicio REST no responde; se usa el Excel oficial del Geoportal.');
     const previas = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/estaciones.json'), 'utf8')).estaciones;
-    const x = await leerXls(await descargarXls(), previas);
+    const x = await leerXls(await descargarXls(), previas, JSON.parse(fs.readFileSync(path.join(ROOT, 'data/estaciones-antiguas.json'), 'utf8')));
     out = x.lista;
     if (out.length < 5000) throw new Error(`Excel sospechoso: solo ${out.length} estaciones`);
     fecha = x.fecha;
