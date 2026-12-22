@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compact, daySummary, saveHistory } from './medias.mjs';
+import { descargarXls, leerXls } from './geoportal-xls.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // El Ministerio movió el servicio a energia.serviciosmin.gob.es en diciembre de 2026; el dominio antiguo (503) queda de respaldo.
@@ -18,7 +19,7 @@ async function main() {
   if (process.argv[2]) raw = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   else {
     let last;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 2; i++) {
       const url = HOSTS[i % HOSTS.length] + RUTA;
       try {
         const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(60000) });
@@ -26,11 +27,22 @@ async function main() {
         raw = JSON.parse(await r.text()); break;
       } catch (e) { last = e; console.error(`  ${url} → ${e.message} ${e.cause?.code || ''}`); await new Promise(ok => setTimeout(ok, 5000)); }
     }
-    if (!raw) throw last;
+
   }
-  if ((raw.ListaEESSPrecio || []).length < 5000) throw new Error(`Respuesta sospechosa: solo ${(raw.ListaEESSPrecio || []).length} estaciones`);
-  const out = compact(raw).filter(e => e.lat && e.lon);
-  const fecha = raw.Fecha; // "14/11/2026 8:34:56"
+  let out, fecha;
+  if (raw) {
+    if ((raw.ListaEESSPrecio || []).length < 5000) throw new Error(`Respuesta sospechosa: solo ${(raw.ListaEESSPrecio || []).length} estaciones`);
+    out = compact(raw).filter(e => e.lat && e.lon);
+    fecha = raw.Fecha; // "14/11/2026 8:34:56"
+  } else {
+    console.log('  El servicio REST no responde; se usa el Excel oficial del Geoportal.');
+    const previas = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/estaciones.json'), 'utf8')).estaciones;
+    out = await leerXls(await descargarXls(), previas);
+    if (out.length < 5000) throw new Error(`Excel sospechoso: solo ${out.length} estaciones`);
+    // el Excel se regenera cada hora: se usa la hora de la descarga (Madrid)
+    const f = Object.fromEntries(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    fecha = `${f.day}/${f.month}/${f.year} ${f.hour}:${f.minute}:${f.second}`;
+  }
   fs.mkdirSync(path.join(ROOT, 'data'), { recursive: true });
   // una gasolinera por línea: así git guarda solo las diferencias de cada día
   out.sort((a, b) => a.id.localeCompare(b.id));
