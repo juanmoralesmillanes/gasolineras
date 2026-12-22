@@ -69,7 +69,11 @@ export async function leerXls(buf, previas) {
     res.push({ id: 'g' + crypto.createHash('sha1').update(`${x.lat}|${x.lon}|${norm(x.d)}`).digest('hex').slice(0, 8), ...x, idm: m.idm, idp: m.idp, ccaa: m.ccaa });
   });
   console.log(`  Geoportal: ${out.length} filas · ${de.size} emparejadas · ${nuevas} nuevas · ${sinMun} sin municipio conocido (omitidas)`);
+  if (sinMun) console.log('  Omitidas:', JSON.stringify([...new Set(out.filter((e, i) => !de.has(i) && !idm.get(`${e.cp.slice(0, 2)}|${norm(e.mun)}`)).map(e => `${e.cp} ${e.mun}`))]));
   if (de.size < previas.length * 0.9) throw new Error('Se han emparejado muy pocas gasolineras; no se guarda nada');
+  // fecha de generación del archivo, p. ej. "22/12/2026 21:00"
+  const fm = JSON.stringify(rows.slice(0, hi)).match(/(\d{2}\/\d{2}\/\d{4}) (\d{1,2}:\d{2})/);
   // mismo orden de campos que compact()
-  return res.map(e => ({ id: e.id, r: e.r, d: e.d, cp: e.cp, loc: e.loc, mun: e.mun, idm: e.idm, idp: e.idp, ccaa: e.ccaa, lat: e.lat, lon: e.lon, h: e.h, m: e.m, v: e.v, p: e.p }));
+  const lista = res.map(e => ({ id: e.id, r: e.r, d: e.d, cp: e.cp, loc: e.loc, mun: e.mun, idm: e.idm, idp: e.idp, ccaa: e.ccaa, lat: e.lat, lon: e.lon, h: e.h, m: e.m, v: e.v, p: e.p }));
+  return { lista, fecha: fm ? `${fm[1]} ${fm[2]}:00` : null };
 }

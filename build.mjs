@@ -120,7 +120,7 @@ function ad(slot) {
   if (client && slots[slot]) return `<div class="ad ${AD_SIZES[slot]}"><span class="ad-label">Publicidad</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(client)}" data-ad-slot="${esc(slots[slot])}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`;
   return showPlaceholders ? `<div class="ad ${AD_SIZES[slot]} ad-placeholder" aria-hidden="true"><span>Anuncio · ${slot}</span></div>` : '';
 }
-const updated = `<p class="updated">⏱ Precios oficiales actualizados el ${FECHA_TXT}${HORA_TXT ? ` a las ${HORA_TXT}` : ''}</p>`;
+const updated = `<p class="updated">⏱ Precios oficiales actualizados el ${FECHA_TXT}${HORA_TXT ? ` a las ${HORA_TXT}` : ''}</p><p class="notice" data-precios="${fD.split('/').reverse().join('-')}" hidden>⚠️ Los precios de esta página llevan varios días sin actualizarse por un problema con la fuente oficial. Compruébalos en el surtidor.</p><script>{const n=document.currentScript.previousElementSibling;if(Date.now()-new Date(n.dataset.precios)>3*864e5)n.hidden=false}</script>`;
 const priceCls = (v, s) => !v || !s ? '' : v <= s.avg - 0.02 ? ' cheap' : v >= s.avg + 0.02 ? ' dear' : '';
 function stationTable(list, st, { showMun = false } = {}) {
   return `<div class="table-wrap"><table class="prices sortable"><thead><tr><th>Gasolinera</th>${MAIN.map(k => `<th data-sort="${k}" class="num">${FUEL[k].short}</th>`).join('')}<th>Horario</th></tr></thead><tbody>

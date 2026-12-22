@@ -37,11 +37,11 @@ async function main() {
   } else {
     console.log('  El servicio REST no responde; se usa el Excel oficial del Geoportal.');
     const previas = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/estaciones.json'), 'utf8')).estaciones;
-    out = await leerXls(await descargarXls(), previas);
+    const x = await leerXls(await descargarXls(), previas);
+    out = x.lista;
     if (out.length < 5000) throw new Error(`Excel sospechoso: solo ${out.length} estaciones`);
-    // el Excel se regenera cada hora: se usa la hora de la descarga (Madrid)
-    const f = Object.fromEntries(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
-    fecha = `${f.day}/${f.month}/${f.year} ${f.hour}:${f.minute}:${f.second}`;
+    fecha = x.fecha;
+    if (!fecha) throw new Error('El Excel no indica la fecha');
   }
   fs.mkdirSync(path.join(ROOT, 'data'), { recursive: true });
   // una gasolinera por línea: así git guarda solo las diferencias de cada día

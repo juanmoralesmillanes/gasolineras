@@ -11,14 +11,14 @@ Entre la gasolinera más barata y la más cara de una misma ciudad puede haber 2
 
 - **Los precios de unas 11.500 gasolineras**, actualizados dos veces al día.
 - **Una página por provincia y por municipio**, con la gasolinera más barata, la diferencia entre la más barata y la más cara, las de bajo coste y las que abren las 24 horas.
-- **Textos escritos a mano** sobre las provincias y los municipios con más gasolineras: carreteras principales, zonas con pocas estaciones, fronteras y consejos prácticos.
+- **Textos propios** sobre las provincias y los municipios con más gasolineras: carreteras principales, zonas con pocas estaciones, fronteras y consejos prácticos.
 - **Guías y blog** sobre combustibles, consumo, impuestos, etiquetas y trucos para ahorrar.
 - **Herramientas** como la [calculadora de ahorro](/calculadora-ahorro/) y la [evolución de precios](/evolucion-precios/).
 
 ## Cómo trabajamos
 
 - **Los precios no los escribimos nosotros**: salen de los datos oficiales del Ministerio para la Transición Ecológica y el Reto Demográfico. Te lo explicamos con detalle en [cómo funciona](/como-funciona/).
-- **Los textos sí**: las guías, el blog y las descripciones de provincias y municipios están escritos por nosotros. Cuando damos un dato, procede de la fuente oficial o de información pública contrastada.
+- **Los textos sí**: las guías, el blog y las descripciones de provincias y municipios son textos propios, no copiados de otras webs. Si encuentras un error, dínoslo y lo corregimos.
 - **No cobramos a las gasolineras** por aparecer ni por salir mejor posicionadas. El orden de los listados depende solo del precio y de la distancia.
 
 ## Cómo nos financiamos

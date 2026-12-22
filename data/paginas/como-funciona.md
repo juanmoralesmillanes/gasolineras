@@ -3,7 +3,7 @@
 
 ## De dónde salen los precios
 
-Todos los precios proceden del **Geoportal de Hidrocarburos del Ministerio para la Transición Ecológica y el Reto Demográfico**. La normativa obliga a las estaciones de servicio a comunicar sus precios al Ministerio, que los publica como datos abiertos. Nosotros los descargamos tal cual, sin modificarlos.
+Todos los precios proceden del **Geoportal de Hidrocarburos del Ministerio para la Transición Ecológica y el Reto Demográfico**. La normativa obliga a las estaciones de servicio a comunicar sus precios al Ministerio, que los publica como datos abiertos. Nosotros los descargamos tal cual, sin modificarlos. Si el servicio de datos no responde, usamos el archivo que publica cada hora el mismo Geoportal.
 
 De cada gasolinera recibimos:
 
@@ -28,7 +28,7 @@ Las gasolineras pueden cambiar sus precios en cualquier momento, y no todas los 
 
 ## Qué escribimos nosotros
 
-Los textos de las provincias, de los municipios con más gasolineras, las guías y el blog están escritos por nosotros. Los párrafos con datos del día, como el puesto de un municipio en su provincia o los pueblos cercanos con gasolineras más baratas, se calculan automáticamente con los precios oficiales.
+Los textos de las provincias, de los municipios con más gasolineras, las guías y el blog son propios, no copiados de otras webs. Los párrafos con datos del día, como el puesto de un municipio en su provincia o los pueblos cercanos con gasolineras más baratas, se calculan automáticamente con los precios oficiales.
 
 ## Limitaciones
 
